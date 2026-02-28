@@ -6,7 +6,7 @@ export const userSlice = createSlice({
     userData: null,
   },
   reducers: {
-    serUserData: (state, action)=>{
+    setUserData: (state, action)=>{
         state.userData = action.payload
     }
   },

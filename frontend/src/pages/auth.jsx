@@ -4,8 +4,11 @@ import { motion } from "framer-motion";
 import { auth, provider } from "../utils/firebase";
 import { signInWithPopup } from "firebase/auth";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { setUserData } from "../redux/userSlice";
 
-const handleGoogleAuth = async () => {
+const handleGoogleAuth = async (navigate, dispatch) => {
   try {
     const response = await signInWithPopup(auth, provider);
     const user = response.user;
@@ -13,7 +16,7 @@ const handleGoogleAuth = async () => {
     const res = await axios.post("http://localhost:3000/api/auth/google", {
       name: user.displayName,
       email: user.email,
-    });
+    }, { withCredentials: true });
 
     console.log(res.data);
   } catch (error) {
@@ -41,6 +44,13 @@ const FeatureCard = ({ icon, title, desc, className = "" }) => (
 
 // --- Main Auth Component ---
 function Auth() {
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+  
+  const onGoogleAuth = () => {
+    handleGoogleAuth(navigate, dispatch);
+  };
+
   return (
     <div className="min-h-screen overflow-hidden bg-white text-black px-6 md:px-12 font-sans">
       
@@ -79,7 +89,7 @@ function Auth() {
             Unlock Smart <br /> AI Notes
           </h1>
 
-          <motion.button onClick={handleGoogleAuth}
+<motion.button onClick={onGoogleAuth}
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             className="
